@@ -231,6 +231,42 @@
     outline: 2px solid #9aa3ad;
     outline-offset: 3px;
   }
+
+  /* ---------------- sound toggle ---------------- */
+
+  .pad-spacer {
+    width: var(--btn);
+    visibility: hidden;
+  }
+
+  .sound {
+    width: var(--btn);
+    height: var(--btn);
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1.5px solid var(--box-border);
+    border-radius: calc(var(--btn) * 0.2);
+    background: #ffffff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 120ms ease, transform 80ms ease;
+  }
+
+  .sound svg {
+    width: 52%;
+    height: 52%;
+    fill: #59606a;
+    pointer-events: none;
+  }
+
+  .sound:active { transform: translateY(1px); }
+
+  .sound .icon-off { display: none; }
+  .sound.is-muted .icon-on { display: none; }
+  .sound.is-muted .icon-off { display: block; }
 </style>
 </head>
 <body>
@@ -259,9 +295,22 @@
     </div>
 
     <div class="dpad">
-      <button class="pad" type="button" data-dir="up" aria-label="上">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l8 9h-5v7h-6v-7H4z"/></svg>
-      </button>
+      <div class="dpad-row">
+        <span class="pad-spacer" aria-hidden="true"></span>
+        <button class="pad" type="button" data-dir="up" aria-label="上">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l8 9h-5v7h-6v-7H4z"/></svg>
+        </button>
+        <button class="sound" type="button" id="soundBtn" aria-label="关闭音效">
+          <svg class="icon-on" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.5h3.2L12.5 5v14L7.2 14.5H4z"/>
+            <path d="M15.6 8.4a5 5 0 010 7.2" fill="none" stroke="#59606a" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <svg class="icon-off" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9.5h3.2L12.5 5v14L7.2 14.5H4z"/>
+            <path d="M15.4 9.6l4.2 4.2M19.6 9.6l-4.2 4.2" fill="none" stroke="#59606a" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
       <div class="dpad-row">
         <button class="pad" type="button" data-dir="left" aria-label="左">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l9-8v5h7v6h-7v5z"/></svg>

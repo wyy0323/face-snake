@@ -7,6 +7,7 @@
   'use strict';
 
   var ctx = null;
+  var muted = false;
 
   function getContext() {
     if (!ctx) {
@@ -23,6 +24,8 @@
   }
 
   function blip(freq, delay, duration, type, volume) {
+    if (muted) return;
+
     var ac = getContext();
     if (!ac) return;
 
@@ -47,6 +50,14 @@
     // 创建 / 恢复音频上下文，必须在用户手势中调用
     unlock: function () {
       getContext();
+    },
+
+    isMuted: function () {
+      return muted;
+    },
+
+    setMuted: function (value) {
+      muted = !!value;
     },
 
     turn: function () {

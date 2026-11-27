@@ -38,6 +38,33 @@
 
   var best = readBest();
 
+  /* ----------------------------------------------------------------- mute */
+
+  var MUTE_KEY = 'snake.muted.v1';
+  var soundBtn = document.getElementById('soundBtn');
+
+  function readMuted() {
+    try { return window.localStorage.getItem(MUTE_KEY) === '1'; } catch (e) { return false; }
+  }
+
+  function applyMuted(muted) {
+    if (window.Sfx && window.Sfx.setMuted) window.Sfx.setMuted(muted);
+    if (!soundBtn) return;
+    if (soundBtn.classList) soundBtn.classList.toggle('is-muted', muted);
+    soundBtn.setAttribute('aria-label', muted ? '开启音效' : '关闭音效');
+  }
+
+  applyMuted(readMuted());
+
+  if (soundBtn) {
+    soundBtn.addEventListener('click', function () {
+      var next = !(window.Sfx && window.Sfx.isMuted && window.Sfx.isMuted());
+      applyMuted(next);
+      try { window.localStorage.setItem(MUTE_KEY, next ? '1' : '0'); } catch (e) { /* ignore */ }
+      if (!next) sfx('turn'); // 开启时给一声确认
+    });
+  }
+
   /* --------------------------------------------------------------- overlay */
 
   var Overlay = {
