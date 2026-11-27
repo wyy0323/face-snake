@@ -69,6 +69,31 @@
     osc.stop(start + 0.09);
   }
 
+  // 滑音：频率从一个值滑到另一个值，用于结束音的下坠感
+  function slide(fromFreq, toFreq, delay, duration, volume) {
+    if (muted) return;
+
+    var ac = getContext();
+    if (!ac) return;
+
+    var start = ac.currentTime + delay;
+    var osc = ac.createOscillator();
+    var gain = ac.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(fromFreq, start);
+    osc.frequency.exponentialRampToValueAtTime(toFreq, start + duration);
+
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(volume, start + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+    osc.connect(gain);
+    gain.connect(ac.destination);
+    osc.start(start);
+    osc.stop(start + duration + 0.03);
+  }
+
   global.Sfx = {
     // 创建 / 恢复音频上下文，必须在用户手势中调用
     unlock: function () {
@@ -94,15 +119,16 @@
     },
 
     start: function () {
-      blip(523.25, 0, 0.09, 'triangle', 0.09);
-      blip(659.25, 0.09, 0.09, 'triangle', 0.09);
-      blip(783.99, 0.18, 0.13, 'triangle', 0.09);
+      // 柔和的正弦三连上行，不用三角波，起音更圆
+      blip(392, 0, 0.14, 'sine', 0.06);
+      blip(523.25, 0.1, 0.14, 'sine', 0.06);
+      blip(659.25, 0.2, 0.22, 'sine', 0.055);
     },
 
     die: function () {
-      blip(233.08, 0, 0.16, 'sawtooth', 0.07);
-      blip(174.61, 0.13, 0.2, 'sawtooth', 0.07);
-      blip(116.54, 0.27, 0.32, 'sawtooth', 0.07);
+      // 下坠滑音：低频为主，没有锯齿波的毛刺
+      slide(330, 110, 0, 0.62, 0.085);
+      slide(165, 82, 0.05, 0.6, 0.045);
     }
   };
 })(window);
