@@ -127,6 +127,18 @@
     return false;
   }
 
+  // 按键反馈：游戏进行中每次按下都发声，无论转向是否被采纳
+  function pressDirection(name) {
+    if (!scene) return;
+    if (scene.state === 'ready') {
+      pushDirection(name); // 开局音效由 startGame 播放
+      return;
+    }
+    if (scene.state !== 'playing') return;
+    sfx('turn');
+    pushDirection(name);
+  }
+
   Array.prototype.forEach.call(document.querySelectorAll('.pad'), function (btn) {
     var dir = btn.getAttribute('data-dir');
     var lastPressAt = 0;
@@ -151,7 +163,7 @@
       }, 180);
 
       sfx('unlock');
-      if (pushDirection(dir)) sfx('turn');
+      pressDirection(dir);
     }
 
     btn.addEventListener('pointerdown', press);
@@ -242,7 +254,7 @@
     };
 
     if (dirs[event.code]) {
-      if (pushDirection(dirs[event.code])) sfx('turn');
+      pressDirection(dirs[event.code]);
       return;
     }
 
