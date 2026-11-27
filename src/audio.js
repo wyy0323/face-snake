@@ -46,6 +46,54 @@
     osc.stop(start + duration + 0.02);
   }
 
+  var noise = null;
+
+  function buildNoise(ac) {
+    var frames = Math.max(1, Math.floor(ac.sampleRate * 0.03));
+    var buffer = ac.createBuffer(1, frames, ac.sampleRate);
+    var data = buffer.getChannelData(0);
+    for (var i = 0; i < frames; i++) {
+      var decay = 1 - i / frames;
+      data[i] = (Math.random() * 2 - 1) * decay * decay * decay;
+    }
+    return buffer;
+  }
+
+  // 木质「滴」：短促正弦快速下滑，叠一层极轻的敲击噪声
+  function woodTick() {
+    var ac = getContext();
+    if (!ac || muted) return;
+
+    var start = ac.currentTime;
+
+    var osc = ac.createOscillator();
+    var gain = ac.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(1180, start);
+    osc.frequency.exponentialRampToValueAtTime(640, start + 0.035);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(0.03, start + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.055);
+    osc.connect(gain);
+    gain.connect(ac.destination);
+    osc.start(start);
+    osc.stop(start + 0.07);
+
+    if (!noise) noise = buildNoise(ac);
+    var src = ac.createBufferSource();
+    var filter = ac.createBiquadFilter();
+    var tickGain = ac.createGain();
+    src.buffer = noise;
+    filter.type = 'bandpass';
+    filter.frequency.value = 2400;
+    filter.Q.value = 1.1;
+    tickGain.gain.value = 0.014;
+    src.connect(filter);
+    filter.connect(tickGain);
+    tickGain.connect(ac.destination);
+    src.start(start);
+  }
+
   global.Sfx = {
     // 创建 / 恢复音频上下文，必须在用户手势中调用
     unlock: function () {
@@ -61,7 +109,7 @@
     },
 
     turn: function () {
-      blip(660, 0, 0.045, 'square', 0.035);
+      woodTick();
     },
 
     eat: function () {
