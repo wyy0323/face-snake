@@ -46,6 +46,29 @@
     osc.stop(start + duration + 0.02);
   }
 
+  // 低频闷响：纯正弦、无高频谐波，听感是「咚」而不是「滴」
+  function thud() {
+    var ac = getContext();
+    if (!ac || muted) return;
+
+    var start = ac.currentTime;
+    var osc = ac.createOscillator();
+    var gain = ac.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(300, start);
+    osc.frequency.exponentialRampToValueAtTime(220, start + 0.05);
+
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(0.05, start + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.075);
+
+    osc.connect(gain);
+    gain.connect(ac.destination);
+    osc.start(start);
+    osc.stop(start + 0.09);
+  }
+
   global.Sfx = {
     // 创建 / 恢复音频上下文，必须在用户手势中调用
     unlock: function () {
@@ -61,7 +84,7 @@
     },
 
     turn: function () {
-      blip(660, 0, 0.045, 'square', 0.035);
+      thud();
     },
 
     eat: function () {
