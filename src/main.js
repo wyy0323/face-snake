@@ -297,6 +297,7 @@
   GameScene.prototype.onDeath = function () {
     this.state = 'dead';
     this.deathAt = this.time.now;
+    sfx('start'); // 死亡音效与开局音效相同
 
     if (this.sim.score > best) {
       best = this.sim.score;
