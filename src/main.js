@@ -151,7 +151,7 @@
       }, 180);
 
       sfx('unlock');
-      if (pushDirection(dir)) sfx('turn');
+      pushDirection(dir);
     }
 
     btn.addEventListener('pointerdown', press);
@@ -242,7 +242,7 @@
     };
 
     if (dirs[event.code]) {
-      if (pushDirection(dirs[event.code])) sfx('turn');
+      pushDirection(dirs[event.code]);
       return;
     }
 
