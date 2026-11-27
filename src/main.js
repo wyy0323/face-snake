@@ -84,26 +84,51 @@
 
   function pushDirection(name) {
     if (!scene) return;
-    if (scene.state === 'ready') scene.startGame();
+    if (scene.state === 'ready') {
+      // 开局第一下也生效，避免「点了方向却照旧向右走」的失手感
+      scene.startGame();
+      scene.sim.setDirection(name);
+      return;
+    }
     if (scene.state === 'playing') scene.sim.setDirection(name);
   }
 
   Array.prototype.forEach.call(document.querySelectorAll('.pad'), function (btn) {
     var dir = btn.getAttribute('data-dir');
+    var lastPressAt = 0;
+    var releaseTimer = 0;
 
-    btn.addEventListener('pointerdown', function (event) {
-      event.preventDefault();
+    // 一次物理按压会同时触发 pointerdown / touchstart / mousedown，
+    // 用时间窗口去重；同时保证不支持 Pointer Events 的浏览器也能响应。
+    function press(event) {
+      if (event && event.cancelable) event.preventDefault();
+
+      var now = Date.now();
+      if (now - lastPressAt < 80) return;
+      lastPressAt = now;
+
+      // 按下动画每次强制重放，且到点自动复位，不会卡在按下状态
+      clearTimeout(releaseTimer);
+      btn.classList.remove('is-pressed');
+      void btn.offsetWidth;
       btn.classList.add('is-pressed');
+      releaseTimer = setTimeout(function () {
+        btn.classList.remove('is-pressed');
+      }, 180);
+
       pushDirection(dir);
-    });
+    }
+
+    btn.addEventListener('pointerdown', press);
+    btn.addEventListener('touchstart', press, { passive: false });
+    btn.addEventListener('mousedown', press);
 
     btn.addEventListener('pointerup', function () { btn.classList.remove('is-pressed'); });
-    btn.addEventListener('pointerleave', function () { btn.classList.remove('is-pressed'); });
     btn.addEventListener('pointercancel', function () { btn.classList.remove('is-pressed'); });
 
-    // Keyboard activation (Enter/Space) fires click with detail 0.
+    // 键盘（Enter/Space）激活时 click 的 detail 为 0
     btn.addEventListener('click', function (event) {
-      if (event.detail === 0) pushDirection(dir);
+      if (event.detail === 0) press(event);
     });
   });
 

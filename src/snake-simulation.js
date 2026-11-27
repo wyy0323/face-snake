@@ -65,7 +65,7 @@
     var last = this.pending.length ? this.pending[this.pending.length - 1] : this.direction;
     if (next.x === -last.x && next.y === -last.y) return false;
     if (next.x === last.x && next.y === last.y) return false;
-    if (this.pending.length >= 2) return false;
+    if (this.pending.length >= 4) return false;
 
     this.pending.push(next);
     return true;

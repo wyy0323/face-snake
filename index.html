@@ -206,6 +206,10 @@
     background: linear-gradient(180deg, #59606a 0%, #434a53 55%, #3a4046 100%);
     box-shadow: 0 3px 0 #2a2f34, 0 5px 10px rgba(42, 47, 52, 0.22);
     cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
     transition: transform 60ms ease, box-shadow 60ms ease;
   }
 
@@ -218,8 +222,9 @@
 
   .pad:active,
   .pad.is-pressed {
-    transform: translateY(2px);
+    transform: translateY(2px) scale(0.96);
     box-shadow: 0 1px 0 #2a2f34, 0 3px 6px rgba(42, 47, 52, 0.2);
+    background: linear-gradient(180deg, #4b525b 0%, #39404a 55%, #333940 100%);
   }
 
   .pad:focus-visible {
