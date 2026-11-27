@@ -23,6 +23,11 @@
 
   var scene = null;
 
+  // 音效统一入口：脚本缺失或被浏览器禁用时静默降级
+  function sfx(name) {
+    if (window.Sfx && typeof window.Sfx[name] === 'function') window.Sfx[name]();
+  }
+
   function readBest() {
     try { return parseInt(window.localStorage.getItem(BEST_KEY), 10) || 0; } catch (e) { return 0; }
   }
@@ -73,6 +78,7 @@
   };
 
   els.overlay.addEventListener('click', function (event) {
+    sfx('unlock');
     var btn = event.target.closest('[data-action]');
     if (!btn || !scene) return;
     var action = btn.getAttribute('data-action');
@@ -83,14 +89,15 @@
   /* ------------------------------------------------------------ direction */
 
   function pushDirection(name) {
-    if (!scene) return;
+    if (!scene) return false;
     if (scene.state === 'ready') {
       // 开局第一下也生效，避免「点了方向却照旧向右走」的失手感
       scene.startGame();
       scene.sim.setDirection(name);
-      return;
+      return false; // 开局音效由 startGame 播放
     }
-    if (scene.state === 'playing') scene.sim.setDirection(name);
+    if (scene.state === 'playing') return scene.sim.setDirection(name);
+    return false;
   }
 
   Array.prototype.forEach.call(document.querySelectorAll('.pad'), function (btn) {
@@ -116,7 +123,8 @@
         btn.classList.remove('is-pressed');
       }, 180);
 
-      pushDirection(dir);
+      sfx('unlock');
+      if (pushDirection(dir)) sfx('turn');
     }
 
     btn.addEventListener('pointerdown', press);
@@ -207,7 +215,7 @@
     };
 
     if (dirs[event.code]) {
-      pushDirection(dirs[event.code]);
+      if (pushDirection(dirs[event.code])) sfx('turn');
       return;
     }
 
@@ -230,6 +238,7 @@
     this.state = 'playing';
     this.syncHud();
     Overlay.hide();
+    sfx('start');
   };
 
   GameScene.prototype.togglePause = function () {
@@ -249,6 +258,7 @@
   GameScene.prototype.onDeath = function () {
     this.state = 'dead';
     this.deathAt = this.time.now;
+    sfx('die');
 
     if (this.sim.score > best) {
       best = this.sim.score;
@@ -276,6 +286,7 @@
           // A new body segment appears right behind the head: give it a random face.
           this.segTextures.unshift(this.randomBodyKey());
           this.syncHud();
+          sfx('eat');
         } else if (result === 'dead') {
           this.onDeath();
         }
