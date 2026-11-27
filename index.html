@@ -274,6 +274,23 @@
 </style>
 </head>
 <body>
+  <script>
+    /* 任何未捕获的脚本错误都直接显示出来，避免停在「加载中」看不出原因。 */
+    window.addEventListener('error', function (event) {
+      if (!event || !event.message) return;
+      var overlay = document.getElementById('overlay');
+      if (!overlay) return;
+      overlay.innerHTML =
+        '<div class="panel">' +
+          '<h1 class="panel-title">启动失败</h1>' +
+          '<p class="panel-hint">' + event.message + '</p>' +
+          '<button class="btn" type="button" id="reloadBtn">重新加载</button>' +
+        '</div>';
+      overlay.classList.add('is-open');
+      var btn = document.getElementById('reloadBtn');
+      if (btn) btn.addEventListener('click', function () { location.reload(); });
+    });
+  </script>
   <div class="wrap">
     <div class="scores">
       <div class="score">
@@ -335,16 +352,15 @@
   <script src="./src/snake-simulation.js"></script>
   <script src="./src/audio.js"></script>
   <script>
-    /* Phaser 加载：本地 vendor 优先，失败后依次回退国内可用 CDN，单源 8 秒超时。 */
+    /* Phaser 加载：本地 vendor 优先（3 秒内没加载完就换源），随后依次回退国内可用 CDN。 */
     (function () {
       var SOURCES = [
-        './vendor/phaser.min.js',
-        'https://cdn.bootcdn.net/ajax/libs/phaser/3.80.1/phaser.min.js',
-        'https://cdnjs.cloudflare.com/ajax/libs/phaser/3.80.1/phaser.min.js',
-        'https://unpkg.com/phaser@3.80.1/dist/phaser.min.js',
-        'https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js'
+        { url: './vendor/phaser.min.js', timeout: 3000 },
+        { url: 'https://cdn.bootcdn.net/ajax/libs/phaser/3.80.1/phaser.min.js', timeout: 6000 },
+        { url: 'https://cdnjs.cloudflare.com/ajax/libs/phaser/3.80.1/phaser.min.js', timeout: 6000 },
+        { url: 'https://unpkg.com/phaser@3.80.1/dist/phaser.min.js', timeout: 6000 },
+        { url: 'https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js', timeout: 6000 }
       ];
-      var TIMEOUT = 8000;
       var index = 0;
 
       function showError(text) {
@@ -372,7 +388,7 @@
           return;
         }
 
-        var url = SOURCES[index++];
+        var source = SOURCES[index++];
         var settled = false;
         var script = document.createElement('script');
 
@@ -380,14 +396,16 @@
           if (settled) return;
           settled = true;
           script.onload = script.onerror = null;
+          // 移除超时的节点，避免它稍后偷偷执行、覆盖已加载好的引擎
+          if (script.parentNode) script.parentNode.removeChild(script);
           next();
-        }, TIMEOUT);
+        }, source.timeout);
 
         script.onload = function () {
           if (settled) return;
           settled = true;
           clearTimeout(timer);
-          if (window.Phaser) startGame();
+          if (window.Phaser && window.Phaser.Scene) startGame();
           else next();
         };
 

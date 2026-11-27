@@ -390,7 +390,7 @@
 
   /* ----------------------------------------------------------------- boot */
 
-  if (typeof Phaser === 'undefined') {
+  if (typeof Phaser === 'undefined' || !Phaser.Scene) {
     els.overlay.innerHTML =
       '<div class="panel">' +
         '<h1 class="panel-title">加载失败</h1>' +
