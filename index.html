@@ -35,7 +35,7 @@
   }
 
   .wrap {
-    --u: min(92vw, 520px, calc((100vh - 40px) / 1.72));
+    --u: min(92vw, 520px, calc((100vh - 40px) / 1.8));
     --btn: calc(var(--u) * 0.21);
     width: var(--u);
     display: flex;
@@ -54,10 +54,12 @@
     gap: 16px;
   }
 
-  .score-group {
+  .score-head {
     display: flex;
-    align-items: flex-end;
-    gap: calc(var(--u) * 0.03);
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--u) * 0.018);
+    min-height: calc(var(--u) * 0.09);
   }
 
   .score {
@@ -242,13 +244,13 @@
   /* ---------------- sound toggle ---------------- */
 
   .sound {
-    width: calc(var(--u) * 0.14);
-    height: calc(var(--u) * 0.14);
+    width: calc(var(--u) * 0.09);
+    height: calc(var(--u) * 0.09);
     display: grid;
     place-items: center;
     padding: 0;
     border: 1.5px solid var(--box-border);
-    border-radius: calc(var(--u) * 0.04);
+    border-radius: calc(var(--u) * 0.026);
     background: #ffffff;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
     cursor: pointer;
@@ -258,8 +260,8 @@
   }
 
   .sound svg {
-    width: 58%;
-    height: 58%;
+    width: 64%;
+    height: 64%;
     fill: #59606a;
     pointer-events: none;
   }
@@ -275,24 +277,26 @@
   <div class="wrap">
     <div class="scores">
       <div class="score">
-        <span class="score-label">当前分数</span>
+        <div class="score-head">
+          <span class="score-label">当前分数</span>
+        </div>
         <span class="score-value" id="score">0</span>
       </div>
-      <div class="score-group">
-        <div class="score">
+      <div class="score">
+        <div class="score-head">
           <span class="score-label">历史最高</span>
-          <span class="score-value" id="best">0</span>
+          <button class="sound" type="button" id="soundBtn" aria-label="关闭音效">
+            <svg class="icon-on" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9.5h3.2L12.5 5v14L7.2 14.5H4z"/>
+              <path d="M15.6 8.4a5 5 0 010 7.2" fill="none" stroke="#59606a" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <svg class="icon-off" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9.5h3.2L12.5 5v14L7.2 14.5H4z"/>
+              <path d="M15.4 9.6l4.2 4.2M19.6 9.6l-4.2 4.2" fill="none" stroke="#59606a" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </button>
         </div>
-        <button class="sound" type="button" id="soundBtn" aria-label="关闭音效">
-          <svg class="icon-on" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 9.5h3.2L12.5 5v14L7.2 14.5H4z"/>
-            <path d="M15.6 8.4a5 5 0 010 7.2" fill="none" stroke="#59606a" stroke-width="1.8" stroke-linecap="round"/>
-          </svg>
-          <svg class="icon-off" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 9.5h3.2L12.5 5v14L7.2 14.5H4z"/>
-            <path d="M15.4 9.6l4.2 4.2M19.6 9.6l-4.2 4.2" fill="none" stroke="#59606a" stroke-width="1.8" stroke-linecap="round"/>
-          </svg>
-        </button>
+        <span class="score-value" id="best">0</span>
       </div>
     </div>
 
