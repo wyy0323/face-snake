@@ -297,7 +297,6 @@
   GameScene.prototype.onDeath = function () {
     this.state = 'dead';
     this.deathAt = this.time.now;
-    sfx('die');
 
     if (this.sim.score > best) {
       best = this.sim.score;

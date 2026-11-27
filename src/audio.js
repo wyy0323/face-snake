@@ -69,31 +69,6 @@
     osc.stop(start + 0.09);
   }
 
-  // 滑音：频率从一个值滑到另一个值，用于结束音的下坠感
-  function slide(fromFreq, toFreq, delay, duration, volume) {
-    if (muted) return;
-
-    var ac = getContext();
-    if (!ac) return;
-
-    var start = ac.currentTime + delay;
-    var osc = ac.createOscillator();
-    var gain = ac.createGain();
-
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(fromFreq, start);
-    osc.frequency.exponentialRampToValueAtTime(toFreq, start + duration);
-
-    gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.linearRampToValueAtTime(volume, start + 0.03);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-
-    osc.connect(gain);
-    gain.connect(ac.destination);
-    osc.start(start);
-    osc.stop(start + duration + 0.03);
-  }
-
   global.Sfx = {
     // 创建 / 恢复音频上下文，必须在用户手势中调用
     unlock: function () {
@@ -123,13 +98,6 @@
       blip(392, 0, 0.14, 'sine', 0.04);
       blip(523.25, 0.1, 0.14, 'sine', 0.04);
       blip(659.25, 0.2, 0.22, 'sine', 0.035);
-    },
-
-    die: function () {
-      // 两段式下坠「呜——」，先短促滑一下，再拖长落到低音，收在低八度上
-      slide(392, 294, 0, 0.18, 0.07);
-      slide(294, 147, 0.16, 0.5, 0.075);
-      slide(147, 98, 0.16, 0.5, 0.04);
     }
   };
 })(window);
